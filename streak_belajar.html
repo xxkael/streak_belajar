@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Streak Belajar 🔥</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff8a3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Streak Belajar">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #23180f 0%, #101114 45%, #0c0d0f 100%);
+    color: #eaeaea; min-height: 100vh;
+  }
+  .screen { display: none; padding: 18px 16px 50px; max-width: 480px; margin: 0 auto; }
+  .screen.active { display: block; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 14px 4px; margin-bottom: 6px; }
+  .topbar .back {
+    font-size: 20px; cursor: pointer; padding: 6px 10px; color: #ff8a3d;
+    background: #1f212866; border-radius: 10px; border: 1px solid #2c2f38;
+  }
+  .topbar h2 { margin: 0; font-size: 18px; letter-spacing: .2px; }
+
+  .lobby-title { text-align: center; margin: 8px 0 2px; font-size: 24px; font-weight: 800; letter-spacing: .3px; }
+  .lobby-sub { text-align: center; font-size: 12.5px; color: #8b8f99; margin-bottom: 6px; }
+
+  .streak-badge {
+    text-align: center;
+    background: radial-gradient(circle at 50% 0%, #4a2a0f 0%, #1a1c22 70%);
+    border: 1px solid #ff8a3d40; border-radius: 20px; padding: 26px 18px 20px;
+    margin: 16px 0 14px; position: relative; overflow: hidden;
+  }
+  .streak-badge .flame { font-size: 34px; animation: pulse 1.6s ease-in-out infinite; display: inline-block; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  .streak-badge .num { font-size: 46px; font-weight: 800; color: #ff8a3d; line-height: 1.1; }
+  .streak-badge .label { font-size: 12.5px; color: #a3a7b0; margin-top: 2px; }
+  .level-chip {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+    background: #ffffff12; border: 1px solid #ffffff22; border-radius: 999px;
+    padding: 6px 14px; font-size: 12.5px; font-weight: 600;
+  }
+
+  .week-strip {
+    display: flex; justify-content: space-between; background: #1a1c22; border: 1px solid #2c2f38;
+    border-radius: 16px; padding: 14px 10px; margin-bottom: 14px;
+  }
+  .week-strip .d { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: #8b8f99; }
+  .week-strip .d .em { font-size: 17px; }
+  .week-strip .d.today-mark { color: #ff8a3d; font-weight: 700; }
+
+  .nudge {
+    background: linear-gradient(135deg,#3a2210,#241a10); border: 1px solid #ff8a3d55;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .nudge span.txt { color: #ffd7ad; }
+  .nudge button {
+    background: #ff8a3d; border: none; color: #1a1a1a; font-weight: 700; font-size: 12.5px;
+    padding: 8px 12px; border-radius: 10px; white-space: nowrap;
+  }
+
+  .menu-btn {
+    width: 100%; text-align: left; background: #1a1c22; border: 1px solid #2c2f38;
+    border-radius: 16px; padding: 17px 16px; margin-bottom: 12px; color: #fff;
+    font-size: 15.5px; display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: transform .12s, background .15s;
+  }
+  .menu-btn:active { background: #24262e; transform: scale(0.98); }
+  .menu-btn .ic {
+    font-size: 22px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    background: #ffffff10; border-radius: 12px; flex-shrink: 0;
+  }
+  .menu-btn .sub { display: block; font-size: 12px; color: #8b8f99; margin-top: 2px; font-weight: 400; }
+  .menu-btn .title { font-weight: 700; }
+  .menu-btn .chev { margin-left: auto; color: #555; font-size: 18px; }
+
+  .readonly-tag {
+    display: inline-block; font-size: 11px; background: #ffffff12; color: #a3a7b0;
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; border: 1px solid #2c2f38;
+  }
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .cal-nav button {
+    background: #1a1c22; border: 1px solid #2c2f38; color: #fff; border-radius: 10px;
+    padding: 10px 16px; font-size: 16px;
+  }
+  .cal-nav .month-label { font-size: 16.5px; font-weight: 700; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; text-align: center; }
+  .cal-grid .dow { font-size: 11.5px; color: #777; padding-bottom: 4px; }
+  .day-cell {
+    aspect-ratio: 1/1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: 12px; background: #1a1c22; border: 1px solid #2c2f38;
+    font-size: 12.5px; gap: 2px; cursor: default;
+  }
+  .day-cell.empty { background: transparent; border: none; }
+  .day-cell.today { border-color: #ff8a3d; box-shadow: 0 0 0 1px #ff8a3d55; }
+  .day-cell.fire-day { background: #2c1c0d; }
+  .day-cell .emoji { font-size: 16px; }
+  .legend { margin-top: 16px; font-size: 12.5px; color: #a3a7b0; display: flex; gap: 18px; justify-content: center; }
+  .streak-info { margin-top: 20px; background: #1a1c22; border: 1px solid #2c2f38; border-radius: 14px; padding: 14px; font-size: 13.5px; }
+  .streak-info div { margin: 5px 0; display:flex; justify-content: space-between; }
+  .month-badge {
+    background: #1a1c22; border: 1px solid #2c2f38; border-radius: 14px; padding: 12px 14px;
+    margin-bottom: 16px; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .month-badge b { color: #ff8a3d; font-size: 16px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab-btn {
+    flex: 1; padding: 11px; text-align: center; background: #1a1c22; border: 1px solid #2c2f38;
+    border-radius: 12px; font-size: 13.5px; cursor: pointer; color: #ccc; font-weight: 600;
+  }
+  .tab-btn.active { background: #ff8a3d; color: #1a1a1a; border-color: #ff8a3d; }
+  .stat-box { background: #1a1c22; border: 1px solid #2c2f38; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .stat-box b { font-size: 14.5px; }
+  .stat-row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 13.5px; color: #ccc; }
+  .bar-wrap { margin: 10px 0; }
+  .bar-label { font-size: 12.5px; margin-bottom: 5px; display: flex; justify-content: space-between; color: #a3a7b0; }
+  .bar-bg { background: #2c2f38; border-radius: 8px; height: 14px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 8px; transition: width .4s ease; }
+  .bar-fill.fire { background: linear-gradient(90deg,#ff8a3d,#ff5f3d); }
+  .bar-fill.gray { background: #4a4d55; }
+  .reason-item { font-size: 12.5px; color: #ccc; border-top: 1px solid #2c2f38; padding: 9px 0; }
+  .reason-item b { color: #ff8a3d; }
+  .streak-highlight { display: flex; gap: 10px; margin-bottom: 16px; }
+  .streak-highlight .box { flex: 1; background: #1a1c22; border: 1px solid #2c2f38; border-radius: 14px; padding: 14px; text-align: center; }
+  .streak-highlight .box .v { font-size: 22px; font-weight: 800; color: #ff8a3d; }
+  .streak-highlight .box .l { font-size: 11px; color: #8b8f99; margin-top: 2px; }
+
+  .date-picker-row { margin-bottom: 18px; }
+  .date-picker-row label { font-size: 12.5px; color: #a3a7b0; display: block; margin-bottom: 6px; }
+  input[type="date"] {
+    width: 100%; padding: 13px; border-radius: 12px; border: 1px solid #2c2f38;
+    background: #1a1c22; color: #fff; font-size: 15px;
+  }
+  .big-choice {
+    width: 100%; padding: 18px; border-radius: 16px; border: 2px solid #2c2f38;
+    background: #1a1c22; color: #fff; font-size: 15.5px; font-weight: 700; margin-bottom: 14px;
+    transition: transform .1s;
+  }
+  .big-choice:active { transform: scale(0.98); }
+  .big-choice.fire-choice.selected { border-color: #ff8a3d; background: #3a2210; }
+  .big-choice.gray-choice.selected { border-color: #888; background: #262626; }
+  textarea {
+    width: 100%; min-height: 90px; border-radius: 12px; border: 1px solid #2c2f38;
+    background: #1a1c22; color: #fff; padding: 12px; font-size: 14px; margin-bottom: 14px;
+  }
+  .save-btn {
+    width: 100%; padding: 17px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg,#ff8a3d,#ff5f3d);
+    color: #1a1a1a; font-size: 15.5px; font-weight: 800;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #24262e; border: 1px solid #3a3d47; color: #fff; padding: 12px 18px; border-radius: 12px;
+    font-size: 13.5px; display: none; z-index: 50; max-width: 90%; text-align: center;
+  }
+
+  .jadwal-day { background: #1a1c22; border: 1px solid #2c2f38; border-radius: 16px; margin-bottom: 12px; overflow: hidden; }
+  .jadwal-day-head {
+    padding: 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+  }
+  .jadwal-day-head .dname { font-size: 15.5px; font-weight: 700; }
+  .jadwal-day-head .dhint { font-size: 11.5px; color: #8b8f99; margin-top: 2px; font-weight: 400; }
+  .jadwal-day-head .arrow { font-size: 16px; color: #ff8a3d; transition: transform .2s; }
+  .jadwal-day.open .arrow { transform: rotate(90deg); }
+  .jadwal-day-body { display: none; padding: 0 16px 18px; }
+  .jadwal-day.open .jadwal-day-body { display: block; }
+  .jadwal-section-label {
+    font-size: 12px; font-weight: 700; color: #ff8a3d; text-transform: uppercase;
+    letter-spacing: .4px; margin: 14px 0 8px;
+  }
+  .school-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .school-list li {
+    background: #24262e; border: 1px solid #34363f; border-radius: 999px; padding: 6px 12px; font-size: 12.5px;
+  }
+  .study-item {
+    display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid #2c2f38; font-size: 12.5px;
+  }
+  .study-item:first-child { border-top: none; }
+  .study-item .t { color: #ff8a3d; font-weight: 700; min-width: 92px; flex-shrink: 0; }
+  .study-item .a { color: #d4d6db; line-height: 1.45; }
+  .jadwal-note {
+    margin-top: 12px; background: #241a10; border: 1px solid #ff8a3d40; border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; color: #ffd7ad;
+  }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: #000000b0; z-index: 60;
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-card {
+    background: #1c1e24; border: 1px solid #2c2f38; border-radius: 18px; padding: 22px 18px;
+    max-width: 380px; width: 100%; text-align: center;
+  }
+  .modal-card p { font-size: 14.5px; color: #eaeaea; line-height: 1.5; margin: 0 0 18px; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-btn { flex: 1; padding: 13px; border-radius: 12px; border: 1px solid #2c2f38; font-size: 14px; font-weight: 700; }
+  .modal-btn.cancel { background: #24262e; color: #ccc; }
+  .modal-btn.danger { background: #ff4d4d; color: #1a1a1a; border: none; }
+
+  .edit-row {
+    display: flex; align-items: center; gap: 10px; background: #1a1c22; border: 1px solid #2c2f38;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .edit-row .em { font-size: 20px; flex-shrink: 0; }
+  .edit-row .info { flex: 1; min-width: 0; }
+  .edit-row .info .dt { font-size: 13.5px; font-weight: 700; }
+  .edit-row .info .rs { font-size: 11.5px; color: #8b8f99; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .edit-row .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .edit-row .actions button {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid #2c2f38; background: #24262e;
+    font-size: 14px; color: #fff;
+  }
+  .edit-row .actions button.danger { border-color: #ff4d4d55; color: #ff8080; }
+  .empty-state { text-align: center; color: #8b8f99; font-size: 13px; padding: 30px 10px; }
+
+  .backup-box { background: #1a1c22; border: 1px solid #2c2f38; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .backup-box p { font-size: 13px; color: #a3a7b0; line-height: 1.5; margin-top: 0; }
+  .backup-btn {
+    width: 100%; padding: 15px; border-radius: 12px; border: 1px solid #2c2f38; background: #1a1c22;
+    color: #fff; font-size: 14.5px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; justify-content: center;
+  }
+  .backup-btn.primary { background: #ff8a3d; color: #1a1a1a; border: none; }
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+
+<div id="view-lobby" class="screen active">
+  <div class="lobby-title">🔥 Streak Belajar</div>
+  <div class="lobby-sub" id="lobby-date"></div>
+
+  <div class="streak-badge">
+    <div class="flame">🔥</div>
+    <div class="num" id="lobby-streak-num">0</div>
+    <div class="label">hari berturut-turut</div>
+    <div class="level-chip" id="lobby-level-chip">🌱 Baru Mulai</div>
+  </div>
+
+  <div class="week-strip" id="week-strip"></div>
+
+  <div class="nudge" id="nudge-banner" style="display:none;">
+    <span class="txt">🔥 Kamu belum nyalain api hari ini!</span>
+    <button onclick="openNyalain(todayStr())">Nyalain</button>
+  </div>
+
+  <div class="menu-btn" onclick="openCalendar()">
+    <div class="ic">📅</div>
+    <div>
+      <div class="title">Lihat Streak</div>
+      <span class="sub">Kalender bulanan (lihat saja)</span>
+    </div>
+    <div class="chev">›</div>
+  </div>
+
+  <div class="menu-btn" onclick="openStats()">
+    <div class="ic">📊</div>
+    <div>
+      <div class="title">Lebih Detail</div>
+      <span class="sub">Statistik & grafik mingguan/bulanan/tahunan</span>
+    </div>
+    <div class="chev">›</div>
+  </div>
+
+  <div class="menu-btn" onclick="openNyalain(todayStr())">
+    <div class="ic">🔥</div>
+    <div>
+      <div class="title">Nyalain Api Hari Ini</div>
+      <span class="sub">Tandai belajar / kasih alasan</span>
+    </div>
+    <div class="chev">›</div>
+  </div>
+
+  <div class="menu-btn" onclick="openJadwal()">
+    <div class="ic">📖</div>
+    <div>
+      <div class="title">Jadwal Belajar</div>
+      <span class="sub">Jadwal sekolah 8.4 + belajar mandiri Senin–Minggu</span>
+    </div>
+    <div class="chev">›</div>
+  </div>
+
+  <div class="menu-btn" onclick="openEditData()">
+    <div class="ic">✏️</div>
+    <div>
+      <div class="title">Edit Riwayat</div>
+      <span class="sub">Hapus data yang salah/test, atau reset semua</span>
+    </div>
+    <div class="chev">›</div>
+  </div>
+
+  <div class="menu-btn" onclick="openNotifSettings()">
+    <div class="ic">🔔</div>
+    <div>
+      <div class="title">Notifikasi Pengingat</div>
+      <span class="sub">Ingatkan otomatis 30 menit setelah jadwal lewat</span>
+    </div>
+    <div class="chev">›</div>
+  </div>
+
+  <div class="menu-btn" onclick="showView('view-backup')">
+    <div class="ic">💾</div>
+    <div>
+      <div class="title">Backup & Restore</div>
+      <span class="sub">Amankan data biar tidak hilang</span>
+    </div>
+    <div class="chev">›</div>
+  </div>
+</div>
+
+<div id="view-calendar" class="screen">
+  <div class="topbar"><span class="back" onclick="showView('view-lobby')">←</span><h2>Kalender Streak</h2></div>
+  <span class="readonly-tag">👁️ Mode lihat saja — tidak bisa diedit di sini</span>
+
+  <div class="month-badge">
+    <span>Persentase bulan ini</span>
+    <b id="cal-month-pct">0%</b>
+  </div>
+
+  <div class="cal-nav">
+    <button onclick="changeMonth(-1)">‹</button>
+    <div class="month-label" id="cal-month-label"></div>
+    <button onclick="changeMonth(1)">›</button>
+  </div>
+
+  <div class="cal-grid" id="cal-grid"></div>
+
+  <div class="legend">
+    <span>🔥 Sudah belajar</span>
+    <span>⚪ Belum/tidak</span>
+  </div>
+
+  <div class="streak-info">
+    <div><span>🔥 Streak berjalan</span><b id="cal-streak-now">0 hari</b></div>
+    <div><span>🏆 Rekor terpanjang</span><b id="cal-streak-best">0 hari</b></div>
+  </div>
+</div>
+
+<div id="view-stats" class="screen">
+  <div class="topbar"><span class="back" onclick="showView('view-lobby')">←</span><h2>Statistik Detail</h2></div>
+
+  <div class="streak-highlight">
+    <div class="box"><div class="v" id="hl-now">0</div><div class="l">Streak Berjalan</div></div>
+    <div class="box"><div class="v" id="hl-best">0</div><div class="l">Rekor Terpanjang</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab-btn active" data-period="week" onclick="setStatPeriod('week')">Minggu</div>
+    <div class="tab-btn" data-period="month" onclick="setStatPeriod('month')">Bulan</div>
+    <div class="tab-btn" data-period="year" onclick="setStatPeriod('year')">Tahun</div>
+  </div>
+
+  <div class="stat-box">
+    <div class="stat-row"><span>Rentang</span><span id="stat-range"></span></div>
+    <div class="stat-row"><span>Hari belajar</span><span id="stat-learned"></span></div>
+    <div class="stat-row"><span>Hari tidak belajar</span><span id="stat-not"></span></div>
+
+    <div class="bar-wrap">
+      <div class="bar-label"><span>🔥 Belajar</span><span id="stat-pct-learn"></span></div>
+      <div class="bar-bg"><div class="bar-fill fire" id="bar-learn" style="width:0%"></div></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-label"><span>⚪ Tidak belajar</span><span id="stat-pct-not"></span></div>
+      <div class="bar-bg"><div class="bar-fill gray" id="bar-not" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="stat-box">
+    <b>Catatan alasan tidak belajar</b>
+    <div id="reason-list"></div>
+  </div>
+</div>
+
+<div id="view-nyalain" class="screen">
+  <div class="topbar"><span class="back" onclick="showView('view-lobby')">←</span><h2>🔥 Nyalain Api Belajar</h2></div>
+
+  <div class="date-picker-row">
+    <label>Pilih tanggal</label>
+    <input type="date" id="nyalain-date">
+  </div>
+
+  <div class="big-choice fire-choice" id="choice-fire" onclick="pickChoice('learned')">🔥 Ya, saya belajar hari ini</div>
+  <div class="big-choice gray-choice" id="choice-gray" onclick="pickChoice('not_learned')">⚪ Tidak, saya tidak belajar</div>
+
+  <div id="reason-box" style="display:none;">
+    <label style="font-size:13px;color:#aaa;">Alasan tidak belajar (wajib diisi)</label>
+    <textarea id="reason-text" placeholder="Contoh: sakit, banyak PR mapel lain, dll"></textarea>
+  </div>
+
+  <button class="save-btn" onclick="saveEntry()">Simpan</button>
+</div>
+
+<div id="view-jadwal" class="screen">
+  <div class="topbar"><span class="back" onclick="showView('view-lobby')">←</span><h2>📖 Jadwal Belajar</h2></div>
+  <span class="readonly-tag">Kelas 8.4 — tap hari untuk buka/tutup</span>
+  <div id="jadwal-accordion"></div>
+</div>
+
+<div id="view-edit" class="screen">
+  <div class="topbar"><span class="back" onclick="showView('view-lobby')">←</span><h2>✏️ Edit Riwayat</h2></div>
+
+  <button class="backup-btn" style="border-color:#ff4d4d55; color:#ff8080;" onclick="clearAllData()">🗑️ Hapus Semua Riwayat</button>
+
+  <div class="stat-box" style="margin-top:6px;">
+    <p style="margin:0 0 4px; font-size:12.5px; color:#8b8f99;">Tap ✏️ untuk ubah status hari itu, atau 🗑️ untuk hapus satu entri.</p>
+  </div>
+
+  <div id="edit-list"></div>
+</div>
+
+<div id="view-notif" class="screen">
+  <div class="topbar"><span class="back" onclick="showView('view-lobby')">←</span><h2>🔔 Notifikasi Pengingat</h2></div>
+
+  <div class="backup-box">
+    <p>Kalau diaktifkan, aplikasi akan mengecek tiap menit: kalau ada sesi belajar di jadwalmu yang <b>sudah lewat 30 menit</b> dan kamu <b>belum nyalain api hari ini</b>, akan muncul notifikasi pengingat.</p>
+    <p style="color:#ffd7ad;">⚠️ Catatan: ini hanya jalan selama aplikasi tetap terbuka (boleh di-minimize/background), bukan aplikasi ter-install — kalau app-nya ditutup total, pengingat berhenti.</p>
+    <button class="backup-btn primary" id="notif-toggle-btn" onclick="toggleNotifPref()">🔔 Aktifkan Pengingat</button>
+  </div>
+
+  <div class="backup-box">
+    <p id="notif-support-note" style="margin:0;"></p>
+  </div>
+</div>
+
+<div id="view-backup" class="screen">
+  <div class="topbar"><span class="back" onclick="showView('view-lobby')">←</span><h2>💾 Backup & Restore</h2></div>
+
+  <div class="backup-box">
+    <p>Data disimpan di penyimpanan browser HP kamu. Supaya lebih aman (misal ganti HP, ganti browser, atau data browser kehapus), unduh cadangannya jadi file <b>.json</b> secara berkala.</p>
+    <button class="backup-btn primary" onclick="exportBackup()">⬇️ Unduh Backup (.json)</button>
+    <button class="backup-btn" onclick="document.getElementById('import-file').click()">⬆️ Pulihkan dari File Backup</button>
+    <input type="file" id="import-file" accept="application/json" onchange="importBackup(event)">
+  </div>
+
+  <div class="backup-box">
+    <p style="margin-bottom:0;">📌 Total data tersimpan: <b id="backup-count" style="color:#ff8a3d;">0</b> hari tercatat.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal-card">
+    <p id="confirm-message">Yakin?</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeConfirm()">Batal</button>
+      <button class="modal-btn danger" id="confirm-yes-btn">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'streakBelajarData';
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch (e) { return {}; }
+}
+function saveData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+}
+function pad(n) { return n.toString().padStart(2,'0'); }
+function dateStr(y,m,d) { return y + '-' + pad(m+1) + '-' + pad(d); }
+
+function showView(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'view-lobby') refreshLobby();
+  if (id === 'view-backup') refreshBackupCount();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2200);
+}
+
+function currentStreak(data) {
+  let streak = 0;
+  let d = new Date();
+  while (true) {
+    const key = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+    const entry = data[key];
+    if (entry && entry.status === 'learned') { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+function longestStreak(data) {
+  const dates = Object.keys(data).filter(k => data[k].status === 'learned').sort();
+  if (dates.length === 0) return 0;
+  let best = 1, run = 1;
+  for (let i=1; i<dates.length; i++) {
+    const prev = new Date(dates[i-1]);
+    const cur = new Date(dates[i]);
+    const diff = (cur - prev) / 86400000;
+    if (diff === 1) { run++; best = Math.max(best, run); } else run = 1;
+  }
+  return best;
+}
+function levelInfo(longest) {
+  if (longest >= 30) return { emoji: '👑', title: 'Legend' };
+  if (longest >= 14) return { emoji: '🚀', title: 'Membara' };
+  if (longest >= 7)  return { emoji: '⚡', title: 'Konsisten' };
+  if (longest >= 3)  return { emoji: '🔥', title: 'Pemanasan' };
+  return { emoji: '🌱', title: 'Baru Mulai' };
+}
+
+const DOW_SHORT = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+function refreshLobby() {
+  const data = loadData();
+  const streak = currentStreak(data);
+  const best = longestStreak(data);
+  document.getElementById('lobby-streak-num').textContent = streak;
+
+  const lvl = levelInfo(best);
+  document.getElementById('lobby-level-chip').textContent = lvl.emoji + ' ' + lvl.title;
+
+  const today = new Date();
+  const optsDate = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  document.getElementById('lobby-date').textContent = today.toLocaleDateString('id-ID', optsDate);
+
+  const strip = document.getElementById('week-strip');
+  strip.innerHTML = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+    const entry = data[key];
+    const em = (entry && entry.status === 'learned') ? '🔥' : '⚪';
+    const isToday = i === 0;
+    const el = document.createElement('div');
+    el.className = 'd' + (isToday ? ' today-mark' : '');
+    el.innerHTML = '<div class="em">' + em + '</div><div>' + DOW_SHORT[d.getDay()] + '</div>';
+    strip.appendChild(el);
+  }
+
+  const todayEntry = data[todayStr()];
+  document.getElementById('nudge-banner').style.display = todayEntry ? 'none' : 'flex';
+}
+
+let calYear, calMonth;
+function openCalendar() {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  renderCalendar();
+  showView('view-calendar');
+}
+function changeMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function renderCalendar() {
+  const data = loadData();
+  document.getElementById('cal-month-label').textContent = MONTH_NAMES[calMonth] + ' ' + calYear;
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  DOW_SHORT.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'dow';
+    el.textContent = n;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const todayS = todayStr();
+  let learnedCount = 0;
+
+  for (let i=0; i<firstDay; i++) {
+    const el = document.createElement('div');
+    el.className = 'day-cell empty';
+    grid.appendChild(el);
+  }
+  for (let d=1; d<=daysInMonth; d++) {
+    const key = dateStr(calYear, calMonth, d);
+    const entry = data[key];
+    const isLearned = entry && entry.status === 'learned';
+    if (isLearned) learnedCount++;
+    const el = document.createElement('div');
+    el.className = 'day-cell' + (key === todayS ? ' today' : '') + (isLearned ? ' fire-day' : '');
+    const emoji = isLearned ? '🔥' : '⚪';
+    el.innerHTML = '<div>' + d + '</div><div class="emoji">' + emoji + '</div>';
+    grid.appendChild(el);
+  }
+
+  const pct = daysInMonth ? Math.round((learnedCount/daysInMonth)*1000)/10 : 0;
+  document.getElementById('cal-month-pct').textContent = pct + '%';
+
+  document.getElementById('cal-streak-now').textContent = currentStreak(data) + ' hari';
+  document.getElementById('cal-streak-best').textContent = longestStreak(data) + ' hari';
+}
+
+let statPeriod = 'week';
+function setStatPeriod(p) {
+  statPeriod = p;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.period === p));
+  renderStats();
+}
+function openStats() {
+  statPeriod = 'week';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.period === 'week'));
+  renderStats();
+  showView('view-stats');
+}
+function getPeriodRange(period) {
+  const today = new Date();
+  let start;
+  if (period === 'week') { start = new Date(today); start.setDate(today.getDate() - 6); }
+  else if (period === 'month') { start = new Date(today.getFullYear(), today.getMonth(), 1); }
+  else { start = new Date(today.getFullYear(), 0, 1); }
+  return { start, end: today };
+}
+function renderStats() {
+  const data = loadData();
+  document.getElementById('hl-now').textContent = currentStreak(data);
+  document.getElementById('hl-best').textContent = longestStreak(data);
+
+  const { start, end } = getPeriodRange(statPeriod);
+
+  let total = 0, learned = 0;
+  const reasons = [];
+  let d = new Date(start);
+  while (d <= end) {
+    const key = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+    total++;
+    const entry = data[key];
+    if (entry && entry.status === 'learned') learned++;
+    else if (entry && entry.status === 'not_learned' && entry.reason) reasons.push({date:key, reason:entry.reason});
+    d.setDate(d.getDate()+1);
+  }
+  const notLearned = total - learned;
+  const pctLearn = total ? Math.round((learned/total)*1000)/10 : 0;
+  const pctNot = total ? Math.round((notLearned/total)*1000)/10 : 0;
+
+  document.getElementById('stat-range').textContent = fmtDate(start) + ' - ' + fmtDate(end);
+  document.getElementById('stat-learned').textContent = learned + ' hari';
+  document.getElementById('stat-not').textContent = notLearned + ' hari';
+  document.getElementById('stat-pct-learn').textContent = pctLearn + '%';
+  document.getElementById('stat-pct-not').textContent = pctNot + '%';
+  document.getElementById('bar-learn').style.width = pctLearn + '%';
+  document.getElementById('bar-not').style.width = pctNot + '%';
+
+  const list = document.getElementById('reason-list');
+  list.innerHTML = reasons.length ? '' : '<div class="reason-item">Tidak ada catatan.</div>';
+  reasons.reverse().forEach(r => {
+    const el = document.createElement('div');
+    el.className = 'reason-item';
+    el.innerHTML = '<b>' + r.date + '</b> - ' + escapeHtml(r.reason);
+    list.appendChild(el);
+  });
+}
+function fmtDate(d) { return pad(d.getDate()) + '/' + pad(d.getMonth()+1) + '/' + d.getFullYear(); }
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+let selectedChoice = null;
+function openNyalain(dateKey) {
+  document.getElementById('nyalain-date').value = dateKey;
+  selectedChoice = null;
+  document.getElementById('choice-fire').classList.remove('selected');
+  document.getElementById('choice-gray').classList.remove('selected');
+  document.getElementById('reason-box').style.display = 'none';
+  document.getElementById('reason-text').value = '';
+
+  const data = loadData();
+  const entry = data[dateKey];
+  if (entry) {
+    if (entry.status === 'learned') pickChoice('learned');
+    else { pickChoice('not_learned'); document.getElementById('reason-text').value = entry.reason || ''; }
+  }
+  showView('view-nyalain');
+}
+function pickChoice(choice) {
+  selectedChoice = choice;
+  document.getElementById('choice-fire').classList.toggle('selected', choice === 'learned');
+  document.getElementById('choice-gray').classList.toggle('selected', choice === 'not_learned');
+  document.getElementById('reason-box').style.display = choice === 'not_learned' ? 'block' : 'none';
+}
+function saveEntry() {
+  const key = document.getElementById('nyalain-date').value;
+  if (!key) { showToast('Pilih tanggal dulu!'); return; }
+  if (!selectedChoice) { showToast('Pilih salah satu opsi dulu!'); return; }
+
+  const data = loadData();
+  if (selectedChoice === 'learned') {
+    data[key] = { status: 'learned' };
+    showToast('🔥 Api dinyalain untuk ' + key + '!');
+  } else {
+    const reason = document.getElementById('reason-text').value.trim();
+    if (!reason) { showToast('Alasan wajib diisi!'); return; }
+    data[key] = { status: 'not_learned', reason: reason };
+    showToast('📝 Dicatat: ' + key + ' tidak belajar.');
+  }
+  saveData(data);
+  setTimeout(() => showView('view-lobby'), 500);
+}
+
+/* ============ JADWAL BELAJAR (Sekolah 8.4 + Mandiri) ============ */
+const JADWAL_DATA = [
+  {
+    day: 'Senin', hint: 'Sekolah 06.30–12.10',
+    school: ['Upacara', 'BK', 'PP', 'PP', 'PP', 'PAI', 'PAI', 'PAI'],
+    study: [
+      ['13.00–13.30', 'Istirahat — makan siang, sholat, rebahan sebentar'],
+      ['15.30–15.55', '🍅 Sesi 1 — PR/tugas PP & PAI. Kalau tidak ada PR, rangkum ulang catatan pakai kata sendiri'],
+      ['15.55–16.00', '✅ Reward kecil — snack / cek HP sebentar'],
+      ['16.00–16.25', '🍅 Sesi 2 — Preview IPA untuk besok (Selasa), tulis 2-3 hal yang belum paham'],
+      ['19.00–19.25', '🍅 Sesi 3 — Preview PJOK & B. Indonesia untuk besok'],
+      ['19.25–19.40', '🍅 Sesi 4 — Quiz diri sendiri: recall materi Jumat lalu (spaced repetition)'],
+      ['19.40', '✅ Centang streak hari ini']
+    ]
+  },
+  {
+    day: 'Selasa', hint: 'Sekolah 06.30–13.40',
+    school: ['IPA', 'IPA', 'IPA', 'PJOK', 'PJOK', 'PJOK', 'B. Indonesia', 'B. Indonesia', 'B. Indonesia'],
+    study: [
+      ['15.30–15.55', '🍅 Sesi 1 — PR/tugas IPA, atau 3-5 soal latihan sendiri kalau tidak ada PR'],
+      ['15.55–16.00', '✅ Reward kecil'],
+      ['16.00–16.25', '🍅 Sesi 2 — Review B. Indonesia hari ini, rangkum versimu sendiri'],
+      ['19.00–19.25', '🍅 Sesi 3 — Preview Matematika untuk besok (Rabu), coba 1-2 soal duluan'],
+      ['19.25–19.40', '🍅 Sesi 4 — Quiz materi BK/PP/PAI dari Senin + lirik sekilas Seni Budaya besok'],
+      ['19.40', '✅ Centang streak hari ini']
+    ]
+  },
+  {
+    day: 'Rabu', hint: 'Sekolah 06.30–13.40',
+    school: ['B. Indonesia', 'B. Indonesia', 'B. Indonesia', 'Seni Budaya', 'Seni Budaya', 'Seni Budaya', 'Matematika', 'Matematika', 'Matematika'],
+    study: [
+      ['15.30–15.55', '🍅 Sesi 1 — PR/tugas Matematika (hari dengan 3x Matematika, pastikan semua beres)'],
+      ['15.55–16.00', '✅ Reward kecil'],
+      ['16.00–16.25', '🍅 Sesi 2 — Lanjut latihan Matematika / preview Matematika besok'],
+      ['19.00–19.25', '🍅 Sesi 3 — Preview TIK & B. Inggris untuk besok (Kamis)'],
+      ['19.25–19.40', '🍅 Sesi 4 — Quiz diri sendiri: recall materi IPA & PJOK dari Selasa'],
+      ['19.40', '✅ Centang streak hari ini']
+    ]
+  },
+  {
+    day: 'Kamis', hint: 'Sekolah 06.30–13.40',
+    school: ['TIK', 'TIK', 'TIK', 'B. Inggris', 'B. Inggris', 'Matematika', 'Matematika', 'IPS', 'IPS'],
+    study: [
+      ['15.30–15.55', '🍅 Sesi 1 — PR/tugas TIK atau Matematika, prioritaskan deadline terdekat'],
+      ['15.55–16.00', '✅ Reward kecil'],
+      ['16.00–16.25', '🍅 Sesi 2 — Review IPS hari ini, hafalkan istilah pakai flashcard sederhana'],
+      ['19.00–19.25', '🍅 Sesi 3 — Preview IPA & IPS untuk besok (Jumat)'],
+      ['19.25–19.40', '🍅 Sesi 4 — Quiz diri sendiri: recall materi B. Indonesia & Seni Budaya dari Rabu'],
+      ['19.40', '✅ Centang streak hari ini']
+    ]
+  },
+  {
+    day: 'Jumat', hint: 'Sekolah 06.30–11.30 (pulang lebih awal)',
+    school: ['IPA', 'IPA', 'IPS', 'IPS', 'B. Inggris', 'B. Inggris'],
+    study: [
+      ['13.00–13.30', '🍅 Review mingguan — buka semua catatan Senin–Jumat, tandai 3 topik paling bingung'],
+      ['13.30', '✅ Centang streak Jumat — setelah ini BEBAS, tidak ada sesi malam']
+    ],
+    note: 'Hari santai + review, bukan hari belajar berat. Reward untuk usahamu 5 hari penuh.'
+  },
+  {
+    day: 'Sabtu', hint: 'Libur sekolah — Boost Day',
+    school: ['Libur'],
+    study: [
+      ['Pagi bebas', '🍅 30 menit — kerjain 3 topik "paling bingung" yang ditandai hari Jumat'],
+      ['Sisanya', '🎉 BEBAS TOTAL — nonton, main, jalan. Reward besar mingguanmu']
+    ]
+  },
+  {
+    day: 'Minggu', hint: 'Libur sekolah — Pemanasan Ringan',
+    school: ['Libur'],
+    study: [
+      ['19.30', '15 menit — cek jadwal Senin, siapkan alat tulis/buku, baca sekilas materi BK/PP/PAI besok']
+    ],
+    note: 'Cukup pemanasan ringan, jangan belajar berat di hari ini.'
+  }
+];
+
+function openJadwal() {
+  renderJadwal();
+  showView('view-jadwal');
+}
+function renderJadwal() {
+  const wrap = document.getElementById('jadwal-accordion');
+  wrap.innerHTML = '';
+  JADWAL_DATA.forEach((d, idx) => {
+    const card = document.createElement('div');
+    card.className = 'jadwal-day';
+    card.id = 'jadwal-card-' + idx;
+
+    const head = document.createElement('div');
+    head.className = 'jadwal-day-head';
+    head.innerHTML = '<div><div class="dname">' + d.day + '</div><div class="dhint">' + d.hint + '</div></div><div class="arrow">›</div>';
+    head.onclick = () => card.classList.toggle('open');
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'jadwal-day-body';
+
+    let html = '<div class="jadwal-section-label">🏫 Jadwal Sekolah</div><ul class="school-list">';
+    d.school.forEach(s => { html += '<li>' + s + '</li>'; });
+    html += '</ul>';
+
+    html += '<div class="jadwal-section-label">📚 Belajar Mandiri</div>';
+    d.study.forEach(s => {
+      html += '<div class="study-item"><div class="t">' + s[0] + '</div><div class="a">' + s[1] + '</div></div>';
+    });
+
+    if (d.note) html += '<div class="jadwal-note">💡 ' + d.note + '</div>';
+
+    body.innerHTML = html;
+    card.appendChild(body);
+    wrap.appendChild(card);
+  });
+  // buka hari ini secara otomatis
+  const todayIdx = (new Date().getDay() + 6) % 7; // Senin=0 ... Minggu=6
+  const el = document.getElementById('jadwal-card-' + todayIdx);
+  if (el) el.classList.add('open');
+}
+
+/* ============ EDIT RIWAYAT (hapus / koreksi data) ============ */
+function openEditData() {
+  renderEditList();
+  showView('view-edit');
+}
+function renderEditList() {
+  const data = loadData();
+  const keys = Object.keys(data).sort().reverse(); // terbaru dulu
+  const wrap = document.getElementById('edit-list');
+  wrap.innerHTML = '';
+
+  if (keys.length === 0) {
+    wrap.innerHTML = '<div class="empty-state">Belum ada riwayat tersimpan.</div>';
+    return;
+  }
+
+  keys.forEach(key => {
+    const entry = data[key];
+    const isLearned = entry.status === 'learned';
+    const row = document.createElement('div');
+    row.className = 'edit-row';
+    row.innerHTML =
+      '<div class="em">' + (isLearned ? '🔥' : '⚪') + '</div>' +
+      '<div class="info">' +
+        '<div class="dt">' + key + '</div>' +
+        '<div class="rs">' + (isLearned ? 'Sudah belajar' : ('Tidak belajar' + (entry.reason ? ' — ' + escapeHtml(entry.reason) : ''))) + '</div>' +
+      '</div>' +
+      '<div class="actions">' +
+        '<button onclick="editSingleEntry(\'' + key + '\')" title="Edit">✏️</button>' +
+        '<button class="danger" onclick="deleteSingleEntry(\'' + key + '\')" title="Hapus">🗑️</button>' +
+      '</div>';
+    wrap.appendChild(row);
+  });
+}
+/* ============ MODAL KONFIRMASI CUSTOM (pengganti window.confirm) ============ */
+function showConfirm(message, onYes) {
+  document.getElementById('confirm-message').textContent = message;
+  const modal = document.getElementById('confirm-modal');
+  modal.classList.add('active');
+  const yesBtn = document.getElementById('confirm-yes-btn');
+  // ganti handler tiap kali dipanggil biar tidak menumpuk listener lama
+  const newYesBtn = yesBtn.cloneNode(true);
+  yesBtn.parentNode.replaceChild(newYesBtn, yesBtn);
+  newYesBtn.addEventListener('click', function () {
+    closeConfirm();
+    onYes();
+  });
+}
+function closeConfirm() {
+  document.getElementById('confirm-modal').classList.remove('active');
+}
+
+function editSingleEntry(key) {
+  openNyalain(key);
+}
+function deleteSingleEntry(key) {
+  showConfirm('Hapus data tanggal ' + key + '? Ini akan mempengaruhi streak-mu.', function () {
+    const data = loadData();
+    delete data[key];
+    saveData(data);
+    renderEditList();
+    showToast('🗑️ Data ' + key + ' dihapus.');
+  });
+}
+function clearAllData() {
+  showConfirm('Yakin mau hapus SEMUA riwayat belajar? Tindakan ini tidak bisa dibatalkan.', function () {
+    localStorage.removeItem(STORAGE_KEY);
+    renderEditList();
+    showToast('🗑️ Semua riwayat berhasil dihapus.');
+  });
+}
+
+function refreshBackupCount() {
+  const data = loadData();
+  document.getElementById('backup-count').textContent = Object.keys(data).length;
+}
+function exportBackup() {
+  const data = loadData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'streak_backup_' + todayStr() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('⬇️ Backup berhasil diunduh!');
+}
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      const current = loadData();
+      const merged = Object.assign({}, current, imported);
+      saveData(merged);
+      refreshBackupCount();
+      showToast('✅ Data berhasil dipulihkan!');
+    } catch (err) {
+      showToast('❌ File backup tidak valid.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+/* ============ NOTIFIKASI PENGINGAT OTOMATIS ============ */
+const NOTIF_PREF_KEY = 'notifEnabled';
+const NOTIF_LOG_KEY = 'notifiedSessions';
+
+function isNotifEnabled() {
+  return localStorage.getItem(NOTIF_PREF_KEY) === 'true';
+}
+
+function openNotifSettings() {
+  renderNotifView();
+  showView('view-notif');
+}
+
+function renderNotifView() {
+  const enabled = isNotifEnabled();
+  const btn = document.getElementById('notif-toggle-btn');
+  btn.textContent = enabled ? '🔕 Matikan Pengingat' : '🔔 Aktifkan Pengingat';
+  btn.className = enabled ? 'backup-btn' : 'backup-btn primary';
+
+  const note = document.getElementById('notif-support-note');
+  if (!('Notification' in window)) {
+    note.textContent = 'Browser/WebView ini tidak mendukung notifikasi asli — pengingat tetap akan muncul sebagai banner & getar di dalam aplikasi selama aplikasi terbuka.';
+  } else {
+    note.textContent = 'Status izin notifikasi browser: ' + Notification.permission + '. Kalau statusnya "denied", buka pengaturan browser/Acode untuk mengizinkan notifikasi secara manual.';
+  }
+}
+
+function toggleNotifPref() {
+  const enabled = isNotifEnabled();
+  if (!enabled) {
+    if ('Notification' in window && Notification.permission !== 'granted') {
+      Notification.requestPermission().then(() => {
+        localStorage.setItem(NOTIF_PREF_KEY, 'true');
+        renderNotifView();
+        showToast('🔔 Pengingat diaktifkan!');
+      });
+    } else {
+      localStorage.setItem(NOTIF_PREF_KEY, 'true');
+      renderNotifView();
+      showToast('🔔 Pengingat diaktifkan!');
+    }
+  } else {
+    localStorage.setItem(NOTIF_PREF_KEY, 'false');
+    renderNotifView();
+    showToast('🔕 Pengingat dimatikan.');
+  }
+}
+
+function parseSessionStart(timeLabel) {
+  const m = timeLabel.match(/(\d{1,2})\.(\d{2})/);
+  if (!m) return null;
+  return { h: parseInt(m[1], 10), m: parseInt(m[2], 10) };
+}
+
+function fireReminder(sessionText) {
+  const title = '🔥 Waktunya Belajar!';
+  const cleanText = sessionText.replace(/^🍅\s*|^✅\s*/,'').slice(0, 90);
+  const body = 'Sesi "' + cleanText + '" sudah lewat 30 menit. Yuk nyalain api hari ini!';
+
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try { new Notification(title, { body: body }); } catch (e) {}
+  }
+  showToast('🔔 ' + body);
+  if (navigator.vibrate) {
+    try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+  }
+}
+
+function checkStudyReminders() {
+  if (!isNotifEnabled()) return;
+  const data = loadData();
+  if (data[todayStr()]) return; // sudah nyalain api hari ini, tidak perlu diingatkan lagi
+
+  const now = new Date();
+  const todayIdx = (now.getDay() + 6) % 7; // Senin=0 ... Minggu=6
+  const todayEntry = JADWAL_DATA[todayIdx];
+  if (!todayEntry) return;
+
+  let notified = [];
+  try { notified = JSON.parse(localStorage.getItem(NOTIF_LOG_KEY)) || []; } catch (e) { notified = []; }
+
+  todayEntry.study.forEach((item, i) => {
+    const t = parseSessionStart(item[0]);
+    if (!t) return;
+    const sessionStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), t.h, t.m);
+    const diffMin = (now - sessionStart) / 60000;
+    const dedupeKey = todayStr() + '_' + i;
+    if (diffMin >= 30 && !notified.includes(dedupeKey)) {
+      fireReminder(item[1]);
+      notified.push(dedupeKey);
+      localStorage.setItem(NOTIF_LOG_KEY, JSON.stringify(notified));
+    }
+  });
+}
+
+setInterval(checkStudyReminders, 60000); // cek tiap 1 menit selama app terbuka
+
+refreshLobby();
+checkStudyReminders();
+
+/* ============ DAFTARKAN SERVICE WORKER (syarat PWA installable) ============ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => {
+      console.log('Service worker gagal daftar (mungkin dibuka via file:// bukan server lokal):', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
